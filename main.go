@@ -37,6 +37,7 @@ var (
 	outputFileFlag = "output_file"
 	// Transformations
 	outputTransformReducePointsFlag = "output_reduce_points"
+	outputGridMetres                = "output_grid_metres"
 	outputRandomisePoints           = "output_randomise_points"
 	outputFilterStartDate           = "output_filter_start_date"
 	outputFilterEndDate             = "output_filter_end_date"
@@ -162,6 +163,11 @@ func app(c *cli.Context) error {
 		minDistance := c.Float64(outputTransformReducePointsFlag)
 		transformers = append(transformers, transform.WithMinimumDistance(minDistance))
 	}
+	// Snap to a grid to hide exact locations.
+	// This runs after reducing, which needs the real distances between points.
+	if c.IsSet(outputGridMetres) {
+		transformers = append(transformers, transform.WithGrid(c.Float64(outputGridMetres)))
+	}
 	// Randomise output.
 	if c.IsSet(outputRandomisePoints) {
 		transformers = append(transformers, transform.WithRandomOrder())
@@ -247,6 +253,11 @@ func main() {
 				Name:    outputTransformReducePointsFlag,
 				Aliases: []string{"rp"},
 				Usage:   "If you struggle to open the file in a browser due to too many points, reduce the number of points by increasing this value.",
+			},
+			&cli.Float64Flag{
+				Name:    outputGridMetres,
+				Aliases: []string{"grid"},
+				Usage:   "If you want to share the output without exact locations, this will move every point onto a grid with lines this many metres apart. The base file keeps the exact locations.",
 			},
 			&cli.BoolFlag{
 				Name:    outputRandomisePoints,

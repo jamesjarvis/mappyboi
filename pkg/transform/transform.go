@@ -1,7 +1,9 @@
 package transform
 
 import (
+	"fmt"
 	"log"
+	"math"
 	"math/rand"
 	"sort"
 	"time"
@@ -89,6 +91,40 @@ func WithMinimumDistance(minDistance float64) Transformer {
 
 		return newData, nil
 	}
+}
+
+const metresPerDegree = 111_320
+
+// WithGrid moves every point to the nearest corner of a grid with lines the provided distance
+// apart in metres, so the output does not reveal exact locations.
+// Points are moved rather than removed, so places visited often still stand out.
+func WithGrid(metres float64) Transformer {
+	return func(lh types.LocationHistory) (types.LocationHistory, error) {
+		if !(metres > 0) || math.IsInf(metres, 0) {
+			return types.LocationHistory{}, fmt.Errorf("grid size must be above 0 metres, got %v", metres)
+		}
+		for i := range lh.Data {
+			lh.Data[i].Latitude, lh.Data[i].Longitude = snapToGrid(lh.Data[i].Latitude, lh.Data[i].Longitude, metres)
+		}
+		log.Printf("Moved %d points onto a %.1fm grid\n", len(lh.Data), metres)
+		return lh, nil
+	}
+}
+
+func snapToGrid(lat, lon, metres float64) (float64, float64) {
+	step := metres / metresPerDegree
+	lat = math.Round(lat/step) * step
+	// Degrees of longitude get shorter towards the poles.
+	if shrink := math.Cos(lat * math.Pi / 180); shrink > 0.01 {
+		step /= shrink
+	}
+	lon = math.Round(lon/step) * step
+	return roundDegrees(lat), roundDegrees(lon)
+}
+
+// roundDegrees keeps 5 decimal places, which is about 1 metre.
+func roundDegrees(degrees float64) float64 {
+	return math.Round(degrees*1e5) / 1e5
 }
 
 // WithStartDate removes all points before the provided date.
