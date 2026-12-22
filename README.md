@@ -42,6 +42,7 @@ GLOBAL OPTIONS:
    --output_type value, --ot value                      Output format, must be one of [ MAP ] (default: "MAP")
    --output_file FILE, --of FILE                        Output FILE to write to
    --output_reduce_points value, --rp value             If you struggle to open the file in a browser due to too many points, reduce the number of points by increasing this value. (default: 0)
+   --output_grid_metres value, --grid value             If you want to share the output without exact locations, this will move every point onto a grid with lines this many metres apart. The base file keeps the exact locations. (default: 0)
    --output_randomise_points, --rand                    If you want to export the view of the points, but otherwise randomise the data to prevent perfect tracking, this will randomise the order. (default: false)
    --output_filter_start_date value, --from value       To filter the output to only include points on or after the provided timestamp
    --output_filter_end_date value, --to value           To filter the output to only include points on or before the provided timestamp
@@ -57,7 +58,7 @@ mappyboi \
   --gpx_directory="/path/to/workout-routes" \
   --fit_directory="/path/to/workout-routes" \
   --polarstep_directory="/path/to/polarsteps" \
-  --output_reduce_points 10 --output_randomise_points \
+  --output_reduce_points 10 --output_grid_metres 100 --output_randomise_points \
   --output_filter_start_date="2024-01-01T00:00:01Z"
   --output_filter_end_date="2024-03-01T00:00:01Z"
   --output_type MAP \
